@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight 3: Merry Christmas, everybody! — Интерактивный Квест</title>
+<style>
+  :root {
+    --red: #e63946;
+    --dark-red: #b51724;
+    --green: #2a9d8f;
+    --dark-green: #1d6f65;
+    --gold: #ffb703;
+    --orange: #fb8500;
+    --blue: #219ebc;
+    --purple: #7209b7;
+    --bg: #fff8eb;
+    --card: #ffffff;
+    --text: #1d3557;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 30%, #a1c4fd 70%, #c2e9fb 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Snowflakes */
+  .snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; overflow: hidden; }
+  .snowflake { position: absolute; top: -20px; color: #fff; font-size: 1.4em; user-select: none; animation: fall linear infinite; text-shadow: 0 0 5px rgba(0,0,0,0.2); }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  header {
+    background: linear-gradient(90deg, var(--red), #d62828, var(--green));
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 900;
+  }
+  .logo { font-size: 1.5rem; font-weight: 900; display: flex; align-items: center; gap: 10px; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+  .stats-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(5px);
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    border: 2px solid rgba(255,255,255,0.5);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge.stars { background: var(--gold); color: #3d2c00; border-color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+  .btn-music {
+    background: #fff; color: var(--red); border: none; padding: 8px 16px; border-radius: 25px;
+    font-weight: 800; cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+  .btn-music:hover { transform: scale(1.05); }
+  .btn-music.playing { background: #06d6a0; color: #fff; }
+
+  nav {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+    padding: 15px; background: rgba(255,255,255,0.85);
+    border-bottom: 3px dashed var(--gold);
+  }
+  .nav-btn {
+    border: none; padding: 10px 18px; border-radius: 16px; font-weight: 800; font-size: 1rem;
+    cursor: pointer; transition: all 0.2s; color: white;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+  }
+  .nav-btn:hover { transform: translateY(-2px); }
+  .nav-btn.active { outline: 4px solid var(--gold); transform: scale(1.05); }
+  .nb-story { background: var(--blue); }
+  .nb-games { background: var(--red); }
+  .nb-cheat { background: var(--green); }
+  .nb-tree { background: var(--purple); }
+  .nb-chest { background: var(--orange); }
+  .nb-cert { background: #e76f51; }
+
+  main { max-width: 1100px; margin: 20px auto; padding: 0 15px 60px; }
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 25px rgba(29,53,87,0.12);
+    border: 4px solid #fff;
+  }
+  h1, h2, h3 { margin-top: 0; color: var(--text); }
+  h2 { font-size: 1.7rem; display: flex; align-items: center; gap: 10px; color: var(--red); }
+
+  /* Progress bar */
+  .progress-wrap { background: #e9ecef; border-radius: 20px; height: 22px; overflow: hidden; margin: 10px 0 20px; border: 2px solid #dee2e6; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--orange), var(--red)); width: 0%; transition: width 0.5s; }
+
+  /* Comic panels */
+  .comic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .panel {
+    border: 3px solid var(--blue); border-radius: 18px; padding: 15px;
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    position: relative;
+  }
+  .panel-num {
+    position: absolute; top: -12px; left: 15px; background: var(--red); color: #fff;
+    font-weight: 900; padding: 3px 12px; border-radius: 12px; font-size: 0.9rem;
+  }
+  .dialogue { margin: 10px 0; padding: 10px 14px; background: #fff; border-radius: 14px; border-left: 5px solid var(--green); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .speaker { font-weight: 800; color: var(--purple); font-size: 0.85rem; text-transform: uppercase; }
+  .en-line { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+  .ru-line { font-size: 0.9rem; color: #555; font-style: italic; }
+  .speak-btn {
+    background: var(--gold); border: none; border-radius: 50%; width: 32px; height: 32px;
+    cursor: pointer; font-size: 1rem; float: right; transition: 0.2s;
+  }
+  .speak-btn:hover { transform: scale(1.15); background: var(--orange); color: white; }
+
+  /* Song Box */
+  .song-box {
+    background: linear-gradient(135deg, #fff3b0, #ffe5ec);
+    border: 3px dashed var(--red); border-radius: 20px; padding: 20px; text-align: center;
+  }
+  .lyrics { font-size: 1.15rem; font-weight: 700; line-height: 1.7; color: #590d22; }
+
+  /* Games */
+  .game-card {
+    background: #fff; border-radius: 22px; padding: 22px; margin-bottom: 24px;
+    border-top: 8px solid var(--blue); box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+  .game-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+  .game-title { font-size: 1.3rem; font-weight: 900; color: var(--text); }
+  .game-stars { background: #fff3cd; color: #856404; padding: 5px 12px; border-radius: 14px; font-weight: 800; border: 2px solid var(--gold); }
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt-btn {
+    background: #f8f9fa; border: 3px solid #dee2e6; border-radius: 15px; padding: 12px 15px;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: 0.2s; color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #e0fbfc; transform: translateY(-2px); }
+  .opt-btn.correct { background: #d8f3dc !important; border-color: #2d6a4f !important; color: #1b4332 !important; }
+  .opt-btn.wrong { background: #ffccd5 !important; border-color: #c9184a !important; color: #590d22 !important; }
+  .feedback { margin-top: 12px; font-weight: 800; font-size: 1.05rem; min-height: 26px; }
+  .action-btn {
+    background: linear-gradient(90deg, var(--green), var(--blue)); color: white; border: none;
+    padding: 10px 20px; border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer;
+    margin-top: 10px; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .action-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+  /* Word Builder */
+  .word-bank, .answer-zone {
+    display: flex; flex-wrap: wrap; gap: 8px; min-height: 50px; padding: 10px;
+    border-radius: 14px; background: #f1faee; border: 2px dashed var(--green); margin: 10px 0;
+  }
+  .chip {
+    background: var(--blue); color: white; padding: 8px 14px; border-radius: 12px;
+    font-weight: 800; cursor: pointer; user-select: none; box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+  }
+  .answer-zone .chip { background: var(--purple); }
+
+  /* Memory cards */
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 600px; margin: 0 auto; }
+  @media (max-width: 550px) { .mem-grid { grid-template-columns: repeat(2, 1fr); } }
+  .mem-card {
+    height: 85px; background: linear-gradient(135deg, var(--red), var(--orange));
+    border-radius: 15px; display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 900; font-size: 1rem; cursor: pointer; text-align: center; padding: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: 0.2s;
+  }
+  .mem-card.flipped, .mem-card.matched { background: #fff; color: var(--text); border: 3px solid var(--green); }
+  .mem-card.matched { background: #d8f3dc; cursor: default; }
+
+  /* Cheat Sheet */
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; border-radius: 15px; overflow: hidden; }
+  th { background: var(--green); color: white; padding: 12px; text-align: left; }
+  td { padding: 11px 12px; border-bottom: 1px solid #e9ecef; background: #fff; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+
+  /* Tree Decorator */
+  .tree-studio { display: flex; flex-wrap: wrap; gap: 25px; align-items: center; justify-content: center; }
+  .tree-canvas {
+    width: 320px; height: 380px; background: radial-gradient(circle, #1d3557 0%, #0b132b 100%);
+    border-radius: 24px; position: relative; overflow: hidden; border: 5px solid var(--gold);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  .tree-svg { width: 100%; height: 100%; }
+  .ornament-placed {
+    position: absolute; font-size: 2rem; transform: translate(-50%, -50%);
+    cursor: pointer; user-select: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    animation: pop 0.3s ease;
+  }
+  @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+  .ornament-palette { display: flex; flex-wrap: wrap; gap: 10px; max-width: 400px; }
+  .orn-btn {
+    font-size: 1.8rem; padding: 10px 14px; border-radius: 16px; border: 3px solid var(--gold);
+    background: #fff; cursor: pointer; transition: 0.2s;
+  }
+  .orn-btn.selected { background: var(--gold); transform: scale(1.1); }
+
+  /* Treasure Chest & Gifts */
+  .chests-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .chest-box {
+    text-align: center; padding: 20px; border-radius: 22px;
+    background: linear-gradient(180deg, #fff9db, #ffe8cc); border: 4px solid var(--orange);
+  }
+  .chest-icon { font-size: 4.5rem; margin: 10px 0; transition: 0.3s; }
+  .gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 15px; }
+  .gift-item {
+    background: #fff; border: 3px solid var(--purple); border-radius: 16px; padding: 12px;
+    text-align: center; cursor: pointer; font-weight: 800; transition: 0.2s;
+  }
+  .gift-item:hover { transform: scale(1.05); background: #f3d9fa; }
+  .gift-item.chosen { background: var(--gold); border-color: var(--red); }
+
+  /* Certificate */
+  .cert-wrapper {
+    background: linear-gradient(135deg, #fffdf7 0%, #fff3cd 100%);
+    border: 12px double var(--red);
+    border-radius: 24px;
+    padding: 35px 25px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .cert-title { font-size: 2.3rem; font-weight: 900; color: var(--red); letter-spacing: 2px; margin-bottom: 5px; }
+  .cert-sub { font-size: 1.2rem; color: var(--green); font-weight: 800; margin-bottom: 20px; }
+  .cert-input {
+    border: none; border-bottom: 3px dashed var(--blue); background: transparent;
+    font-size: 1.5rem; font-weight: 900; color: var(--text); text-align: center;
+    padding: 5px 15px; width: 80%; max-width: 420px; margin: 10px 0;
+  }
+  .cert-lock {
+    background: rgba(29,53,87,0.92); color: white; padding: 25px; border-radius: 20px;
+    text-align: center; margin-bottom: 20px;
+  }
+
+  @media print {
+    header, nav, .snow-container, .no-print { display: none !important; }
+    body { background: white !important; }
+    .section { display: none !important; }
+    #sec-cert { display: block !important; }
+    .cert-wrapper { border: 10px solid #d62828; box-shadow: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow-container" id="snow"></div>
+
+<header>
+  <div class="logo">🎄 Spotlight 3 • Merry Christmas!</div>
+  <div class="stats-bar">
+    <div class="badge stars">⭐ <span id="starCount">0</span> / 300</div>
+    <div class="badge">🎁 Подарков: <span id="giftCount">0</span></div>
+    <button class="btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Музыка: ВЫКЛ</button>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn nb-story active" onclick="showTab('story', this)">📖 Комикс и Песня</button>
+  <button class="nav-btn nb-games" onclick="showTab('games', this)">🎮 10 Игр (300 ⭐)</button>
+  <button class="nav-btn nb-cheat" onclick="showTab('cheat', this)">📚 Шпаргалка (RU)</button>
+  <button class="nav-btn nb-tree" onclick="showTab('tree', this)">🎄 Наряди Ёлку</button>
+  <button class="nav-btn nb-chest" onclick="showTab('chest', this)">🧰 Сундук и Подарки</button>
+  <button class="nav-btn nb-cert" onclick="showTab('cert', this)">🏆 Сертификат</button>
+</nav>
+
+<main>
+  <div class="card" style="padding: 15px 25px;">
+    <div style="display:flex; justify-content:space-between; font-weight:800;">
+      <span>Твой рождественский прогресс:</span>
+      <span id="progressText">0% (Цель для сертификата: 200 ⭐, Максимум: 300 ⭐)</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: STORY & SONG -->
+  <section id="sec-story" class="section active">
+    <div class="card">
+      <h2>📖 Рождественский комикс: Merry Christmas, everybody! (Стр. 78)</h2>
+      <p>Нажимай на 🔊 рядом с фразами, чтобы услышать правильное английское произношение!</p>
+      <div class="comic-grid" id="comicContainer"></div>
+    </div>
+
+    <div class="card song-box">
+      <h2>🎶 Рождественская песня: We Wish You a Merry Christmas (Стр. 79)</h2>
+      <button class="action-btn" onclick="speakText('We wish you a Merry Christmas! We wish you a Merry Christmas! We wish you a Merry Christmas and a Happy New Year! Oh, bring us some Christmas pudding! Please bring it out here!')">🔊 Послушать всю песню</button>
+      <button class="action-btn" style="background: var(--red);" onclick="playJingle()">🎹 Сыграть мелодию песни</button>
+      <div class="lyrics" style="margin-top:15px;">
+        We wish you a Merry Christmas!<br>
+        We wish you a Merry Christmas!<br>
+        We wish you a Merry Christmas<br>
+        And a Happy New Year!<br><br>
+        Oh, bring us some Christmas pudding!<br>
+        Oh, bring us some Christmas pudding!<br>
+        Oh, bring us some Christmas pudding!<br>
+        Please bring it out here!
+      </div>
+      <p style="color:#555; margin-top:10px;"><i>Перевод: Мы желаем вам весёлого Рождества и счастливого Нового года! О, принесите нам немного рождественского пудинга! Пожалуйста, вынесите его сюда!</i></p>
+    </div>
+  </section>
+
+  <!-- TAB 2: 10 GAMES -->
+  <section id="sec-games" class="section">
+    <div class="card">
+      <h2>🎮 10 Интерактивных Игр (Собери до 300 звёзд!)</h2>
+      <p>В каждой игре можно заработать <b>30 звёзд</b>. Набери от <b>200 звёзд</b>, чтобы открыть именной сертификат, и открывай сундуки с подарками каждые 100 звёзд!</p>
+    </div>
+    <div id="gamesContainer"></div>
+  </section>
+
+  <!-- TAB 3: CHEAT SHEET -->
+  <section id="sec-cheat" class="section">
+    <div class="card">
+      <h2>📚 Шпаргалка на русском языке (Стр. 78–79)</h2>
+      <h3>1. Главные слова урока (нажми 🔊 для озвучки)</h3>
+      <table>
+        <thead>
+          <tr><th>Английское слово</th><th>Транскрипция / Чтение</th><th>Перевод на русский</th><th>Озвучка</th></tr>
+        </thead>
+        <tbody id="vocabTable"></tbody>
+      </table>
+
+      <h3>2. Полезные фразы и грамматика</h3>
+      <div class="dialogue">
+        <button class="speak-btn" onclick="speakText('Merry Christmas, everybody!')">🔊</button>
+        <div class="en-line">Merry Christmas, everybody!</div>
+        <div class="ru-line">Весёлого Рождества всем! (Используем для поздравления всех вокруг).</div>
+      </div>
+      <div class="dialogue">
+        <button class="speak-btn" onclick="speakText('Please, Santa, can I have a teddy bear?')">🔊</button>
+        <div class="en-line">Please, Santa, can I have a teddy bear?</div>
+        <div class="ru-line">Пожалуйста, Санта, можно мне плюшевого мишку? — Конструкция <b>Can I have...?</b> («Можно мне...?») используется для вежливой просьбы подарка.</div>
+      </div>
+      <div class="dialogue">
+        <button class="speak-btn" onclick="speakText('What is that? It is a Christmas tree.')">🔊</button>
+        <div class="en-line">What's that? — It's a Christmas tree.</div>
+        <div class="ru-line">Что это? — Это рождественская ёлка. (Вопрос про один предмет: What's that? -> It's a...).</div>
+      </div>
+      <div class="dialogue">
+        <button class="speak-btn" onclick="speakText('And what are those? They are presents.')">🔊</button>
+        <div class="en-line">And what are those? — They're presents.</div>
+        <div class="ru-line">А что это (вон то)? — Это подарки. (Вопрос про несколько предметов: What are those? -> They're...).</div>
+      </div>
+      <div class="dialogue">
+        <button class="speak-btn" onclick="speakText('I can smell something nice!')">🔊</button>
+        <div class="en-line">I can smell something nice!</div>
+        <div class="ru-line">Я чувствую запах чего-то вкусного!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DECORATE THE TREE -->
+  <section id="sec-tree" class="section">
+    <div class="card">
+      <h2>🎄 Интерактивная мастерская: Наряди рождественскую ёлку!</h2>
+      <p>Выбери игрушку справа и нажми на любое место на ёлке, чтобы повесить украшение. Нажми на игрушку на ёлке, чтобы убрать её. За украшение ёлки ты получишь бонус +15 ⭐!</p>
+      <div class="tree-studio">
+        <div class="tree-canvas" id="treeCanvas" onclick="placeOrnament(event)">
+          <svg class="tree-svg" viewBox="0 0 300 360">
+            <rect x="132" y="295" width="36" height="45" fill="#6f4e37" rx="4"/>
+            <polygon points="150,25 75,130 225,130" fill="#2a9d8f"/>
+            <polygon points="150,85 55,210 245,210" fill="#21867a"/>
+            <polygon points="150,155 35,298 265,298" fill="#186a60"/>
+            <polygon points="150,8 156,22 171,22 159,31 163,45 150,36 137,45 141,31 129,22 144,22" fill="#ffb703"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Выбери украшение:</h3>
+          <div class="ornament-palette" id="ornPalette"></div>
+          <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="action-btn" onclick="clearTree()">🧹 Очистить ёлку</button>
+            <button class="action-btn" style="background:var(--red);" onclick="claimTreeBonus()">⭐ Забрать бонус за ёлку</button>
+          </div>
+          <p id="treeMsg" style="font-weight:800; color:var(--green); margin-top:10px;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: CHEST & GIFTS -->
+  <section id="sec-chest" class="section">
+    <div class="card">
+      <h2>🧰 Волшебные сундуки и выбор подарка от Санты!</h2>
+      <p>Зарабатывай звёзды в играх, открывай сундуки на отметках <b>100 ⭐</b>, <b>200 ⭐</b> и <b>300 ⭐</b> и выбирай свои подарки!</p>
+      <div class="chests-row" id="chestsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎅 Письмо Санте: Выбери свой подарок (Стр. 79)</h2>
+      <p>Нажми на подарок, чтобы услышать просьбу по-английски: <i>«Please, Santa, can I have...»</i> и добавить его в свой мешок!</p>
+      <div class="gift-grid" id="santaGifts"></div>
+      <p id="santaChoiceText" style="font-size:1.2rem; font-weight:900; color:var(--red); margin-top:15px;"></p>
+    </div>
+  </section>
+
+  <!-- TAB 6: CERTIFICATE -->
+  <section id="sec-cert" class="section">
+    <div class="cert-lock" id="certLockBox">
+      <h3>🔒 Сертификат откроется при достижении порога в 200 ⭐!</h3>
+      <p>Сейчас у тебя: <b id="certCurrentStars">0</b> ⭐. Пройди игры во вкладке «10 Игр», чтобы разблокировать награду!</p>
+    </div>
+
+    <div class="cert-wrapper" id="certBox">
+      <div style="font-size:2.5rem;">🎄⭐🎅🎁🎄</div>
+      <div class="cert-title">CERTIFICATE OF EXCELLENCE</div>
+      <div class="cert-sub">СЕРТИФИКАТ РОЖДЕСТВЕНСКОГО ЧЕМПИОНА • SPOTLIGHT 3</div>
+      <p style="font-size:1.1rem;">Настоящим сертификатом награждается</p>
+      <input type="text" class="cert-input" id="studentName" placeholder="Введи своё имя и фамилию" oninput="saveCertData()">
+      <br>
+      <input type="text" class="cert-input" id="studentClass" style="font-size:1.1rem; max-width:250px;" placeholder="Класс (например, 3 «А»)" oninput="saveCertData()">
+      <p style="font-size:1.1rem; margin: 18px 0;">
+        за блестящее прохождение рождественского квеста по теме<br>
+        <b>«Merry Christmas, everybody!» (Учебник Spotlight 3, стр. 78–79)</b>
+      </p>
+      <div style="font-size:1.3rem; font-weight:900; color:var(--orange); margin:12px 0;">
+        Результат: <span id="certFinalStars">0</span> / 300 звёзд ⭐
+      </div>
+      <div id="certGiftsList" style="font-weight:700; color:var(--green); margin-bottom:15px;"></div>
+      <div style="display:flex; justify-content:space-around; margin-top:25px; font-weight:800; color:#555;">
+        <div>Дата: <span id="certDate">25.12.2026</span></div>
+        <div>Подпись: 🎅 Santa Claus</div>
+      </div>
+      <button class="action-btn no-print" style="margin-top:25px; font-size:1.1rem; background:var(--red);" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- STATE ---
+let stars = 0;
+let completedGames = new Set();
+let openedChests = new Set();
+let unlockedGifts = [];
+let treeBonusClaimed = false;
+let selectedOrn = '🔴';
+
+// --- SNOW ---
+(function createSnow(){
+  const container = document.getElementById('snow');
+  const flakes = ['❄', '❅', '❆', '✨'];
+  for(let i=0; i<28; i++){
+    const el = document.createElement('div');
+    el.className = 'snowflake';
+    el.textContent = flakes[i % flakes.length];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.animationDuration = (6 + Math.random()*8) + 's';
+    el.style.animationDelay = Math.random()*5 + 's';
+    el.style.fontSize = (0.9 + Math.random()*1.1) + 'em';
+    container.appendChild(el);
+  }
+})();
+
+// --- WEB AUDIO MUSIC & SFX ---
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimer = null;
+
+function initAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration, type='triangle', gainVal=0.12){
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playWinSfx(){
+  playTone(523.25, 0.15);
+  setTimeout(()=>playTone(659.25, 0.15), 110);
+  setTimeout(()=>playTone(783.99, 0.25), 220);
+}
+
+function playWrongSfx(){
+  playTone(220, 0.25, 'sawtooth', 0.08);
+}
+
+const jingleNotes = [
+  [329.63,0.25],[329.63,0.25],[329.63,0.5],
+  [329.63,0.25],[329.63,0.25],[329.63,0.5],
+  [329.63,0.25],[392.00,0.25],[261.63,0.35],[293.66,0.15],[329.63,0.7],
+  [349.23,0.25],[349.23,0.25],[349.23,0.35],[349.23,0.15],
+  [349.23,0.25],[329.63,0.25],[329.63,0.25],[329.63,0.25],
+  [329.63,0.25],[293.66,0.25],[293.66,0.25],[329.63,0.25],[293.66,0.5],[392.00,0.5]
+];
+
+function playJingle(){
+  let delay = 0;
+  jingleNotes.forEach(([freq, dur])=>{
+    setTimeout(()=>playTone(freq, dur*0.9, 'sine', 0.12), delay*1000);
+    delay += dur;
+  });
+}
+
+function toggleMusic(){
+  const btn = document.getElementById('musicBtn');
+  if(musicPlaying){
+    musicPlaying = false;
+    clearInterval(musicTimer);
+    btn.textContent = '🎵 Музыка: ВЫКЛ';
+    btn.classList.remove('playing');
+  } else {
+    musicPlaying = true;
+    btn.textContent = '🎶 Музыка: ВКЛ';
+    btn.classList.add('playing');
+    playJingle();
+    musicTimer = setInterval(()=>{ if(musicPlaying) playJingle(); }, 8500);
+  }
+}
+
+// --- SPEECH SYNTHESIS ---
+function speakText(text){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// --- TABS ---
+function showTab(id, btn){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  updateUI();
+}
+
+// --- DATA: COMIC ---
+const comicPanels = [
+  { num: 1, lines: [
+    { sp: 'Rascal', en: "What's that?", ru: "Что это?" },
+    { sp: 'Arthur', en: "It's a Christmas tree, Rascal!", ru: "Это рождественская ёлка, Раскал!" }
+  ]},
+  { num: 2, lines: [
+    { sp: 'Rascal', en: "And what are those?", ru: "А что это (вон то)?" },
+    { sp: 'Arthur', en: "They're presents!", ru: "Это подарки!" }
+  ]},
+  { num: 3, lines: [
+    { sp: 'Rascal', en: "Mmm, I can smell something nice!", ru: "Ммм, я чувствую запах чего-то вкусного!" },
+    { sp: 'Arthur', en: "Turkey for Christmas dinner! Yummy!", ru: "Индейка на рождественский ужин! Вкуснятина!" }
+  ]},
+  { num: 4, lines: [
+    { sp: 'Rascal', en: "Oh, no! What's that noise?", ru: "О нет! Что это за шум?" },
+    { sp: 'Arthur', en: "Somebody is singing a Christmas carol!", ru: "Кто-то поёт рождественскую песню (колядку)!" }
+  ]},
+  { num: 5, lines: [
+    { sp: 'Arthur', en: "It's Tricksy and her friends!", ru: "Это Трикси и её друзья!" },
+    { sp: 'Friends', en: "Merry Christmas, everybody!", ru: "Весёлого Рождества всем!" }
+  ]},
+  { num: 6, lines: [
+    { sp: 'Rascal', en: "Ooh... I love Christmas! Can we do this again next year?", ru: "О-о... Я обожаю Рождество! Мы можем повторить это в следующем году?" }
+  ]}
+];
+
+function renderComic(){
+  const cont = document.getElementById('comicContainer');
+  cont.innerHTML = comicPanels.map(p => `
+    <div class="panel">
+      <div class="panel-num">Кадр ${p.num}</div>
+      ${p.lines.map(l => `
+        <div class="dialogue">
+          <button class="speak-btn" onclick="speakText(\`${l.en.replace(/'/g,"\'")}\`)">🔊</button>
+          <div class="speaker">${l.sp}</div>
+          <div class="en-line">${l.en}</div>
+          <div class="ru-line">${l.ru}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// --- DATA: VOCAB ---
+const vocabList = [
+  ["Christmas tree", "[ˈkrɪsməs triː]", "Рождественская ёлка"],
+  ["Presents", "[ˈpreznts]", "Подарки"],
+  ["Turkey", "[ˈtɜːki]", "Индейка"],
+  ["Christmas dinner", "[ˈkrɪsməs ˈdɪnə]", "Рождественский ужин"],
+  ["Christmas carol", "[ˈkrɪsməs ˈkærəl]", "Рождественская песня (колядка)"],
+  ["Christmas pudding", "[ˈkrɪsməs ˈpʊdɪŋ]", "Рождественский пудинг"],
+  ["Mince pies", "[mɪns paɪz]", "Сладкие рождественские пирожки"],
+  ["Stockings", "[ˈstɒkɪŋz]", "Рождественские чулки для подарков"],
+  ["Teddy bear", "[ˈtedi beə]", "Плюшевый мишка"],
+  ["Noise", "[nɔɪz]", "Шум"],
+  ["Next year", "[nekst jɪə]", "В следующем году"],
+  ["Yummy!", "[ˈjʌmi]", "Вкуснятина!"]
+];
+
+function renderVocab(){
+  document.getElementById('vocabTable').innerHTML = vocabList.map(v => `
+    <tr>
+      <td><b>${v[0]}</b></td>
+      <td>${v[1]}</td>
+      <td>${v[2]}</td>
+      <td><button class="speak-btn" style="float:none;" onclick="speakText('${v[0]}')">🔊</button></td>
+    </tr>
+  `).join('');
+}
+
+// --- 10 INTERACTIVE GAMES ---
+const quizGames = [
+  {
+    id: 1, title: "Игра 1. Переведи слово с картинки",
+    q: "Как по-английски «рождественский пудинг» (стр. 79)?",
+    speak: "Christmas pudding",
+    opts: ["Christmas pudding", "Mince pies", "Christmas tree", "Stockings"],
+    ans: 0
+  },
+  {
+    id: 2, title: "Игра 2. Что ответил Артур Раскалу?",
+    q: "Rascal: «What's that?» — Arthur: «...»",
+    speak: "It's a Christmas tree, Rascal!",
+    opts: ["They're presents!", "It's a Christmas tree, Rascal!", "Turkey for dinner!", "Merry Christmas!"],
+    ans: 1
+  },
+  {
+    id: 3, title: "Игра 3. Множественное число (What are those?)",
+    q: "Rascal: «And what are those?» — Arthur: «...»",
+    speak: "They're presents!",
+    opts: ["It's a teddy bear!", "They're presents!", "It's a Christmas carol!", "I love Christmas!"],
+    ans: 1
+  },
+  {
+    id: 4, title: "Игра 4. Вкусный запах на кухне",
+    q: "Что приготовили на рождественский ужин в комиксе?",
+    speak: "Turkey for Christmas dinner!",
+    opts: ["Mince pies", "Christmas pudding", "Turkey", "Apples"],
+    ans: 2
+  },
+  {
+    id: 5, title: "Игра 5. Что за шум за дверью?",
+    q: "Кто пел рождественскую колядку (Christmas carol)?",
+    speak: "It's Tricksy and her friends!",
+    opts: ["Santa Claus", "Tricksy and her friends", "Arthur's Mum", "Nanny Shine"],
+    ans: 1
+  },
+  {
+    id: 6, title: "Игра 6. Попроси подарок у Санты (Стр. 79)",
+    q: "Как правильно попросить плюшевого мишку у Санты?",
+    speak: "Please, Santa, can I have a teddy bear?",
+    opts: ["Please, Santa, can I have a teddy bear?", "What's that, Santa?", "Bring us some turkey!", "What are those?"],
+    ans: 0
+  },
+  {
+    id: 7, title: "Игра 7. Слова из песни (Стр. 79)",
+    q: "Закончи строчку из песни: «We wish you a Merry Christmas and a Happy ...!»",
+    speak: "We wish you a Merry Christmas and a Happy New Year!",
+    opts: ["Birthday", "New Year", "Holiday", "Dinner"],
+    ans: 1
+  }
+];
+
+function renderGames(){
+  const cont = document.getElementById('gamesContainer');
+  let html = '';
+
+  // Games 1-7: Multiple Choice
+  quizGames.forEach(g => {
+    html += `
+      <div class="game-card" id="gcard-${g.id}">
+        <div class="game-header">
+          <div class="game-title">${g.title}</div>
+          <div class="game-stars" id="gbadge-${g.id}">+30 ⭐</div>
+        </div>
+        <p style="font-size:1.1rem; font-weight:700;">${g.q} <button class="speak-btn" style="float:none;" onclick="speakText(\`${g.speak.replace(/'/g,"\'")}\`)">🔊</button></p>
+        <div class="options-grid">
+          ${g.opts.map((o, idx) => `<button class="opt-btn" onclick="checkQuiz(${g.id}, ${idx}, ${g.ans}, this)">${o}</button>`).join('')}
+        </div>
+        <div class="feedback" id="gfb-${g.id}"></div>
+      </div>
+    `;
+  });
+
+  // Game 8: Sentence Builder
+  html += `
+    <div class="game-card" id="gcard-8">
+      <div class="game-header">
+        <div class="game-title">Игра 8. Собери фразу из слов</div>
+        <div class="game-stars" id="gbadge-8">+30 ⭐</div>
+      </div>
+      <p>Составь английское предложение: <b>«Пожалуйста, вынесите его сюда!»</b> (строчка из песни)</p>
+      <div class="answer-zone" id="g8-ans"></div>
+      <div class="word-bank" id="g8-bank"></div>
+      <button class="action-btn" onclick="checkGame8()">Проверить фразу</button>
+      <button class="action-btn" style="background:#6c757d;" onclick="initGame8()">Сбросить</button>
+      <div class="feedback" id="gfb-8"></div>
+    </div>
+  `;
+
+  // Game 9: Memory Pairs
+  html += `
+    <div class="game-card" id="gcard-9">
+      <div class="game-header">
+        <div class="game-title">Игра 9. Найди пары (Английский — Русский)</div>
+        <div class="game-stars" id="gbadge-9">+30 ⭐</div>
+      </div>
+      <p>Открывай карточки и найди все 4 рождественские пары!</p>
+      <div class="mem-grid" id="memGrid"></div>
+      <div class="feedback" id="gfb-9"></div>
+    </div>
+  `;
+
+  // Game 10: True / False Blitz
+  html += `
+    <div class="game-card" id="gcard-10">
+      <div class="game-header">
+        <div class="game-title">Игра 10. Правда или Ложь (True / False)</div>
+        <div class="game-stars" id="gbadge-10">+30 ⭐</div>
+      </div>
+      <p style="font-size:1.1rem; font-weight:700;">В конце комикса Раскал говорит: <i>«I love Christmas! Can we do this again next year?»</i> — Он полюбил Рождество и хочет повторить праздник в следующем году?</p>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="checkQuiz(10, 0, 0, this)">✅ TRUE (Правда)</button>
+        <button class="opt-btn" onclick="checkQuiz(10, 1, 0, this)">❌ FALSE (Ложь)</button>
+      </div>
+      <div class="feedback" id="gfb-10"></div>
+    </div>
+  `;
+
+  cont.innerHTML = html;
+  initGame8();
+  initGame9();
+}
+
+function awardGame(id, pts=30){
+  if(!completedGames.has(id)){
+    completedGames.add(id);
+    stars = Math.min(300, stars + pts);
+    document.getElementById('gbadge-' + id).textContent = '✅ Выполнено (+30 ⭐)';
+    document.getElementById('gbadge-' + id).style.background = '#d8f3dc';
+    playWinSfx();
+    updateUI();
+  }
+}
+
+function checkQuiz(id, chosen, correct, btn){
+  const fb = document.getElementById('gfb-' + id);
+  const parent = btn.parentElement;
+  if(chosen === correct){
+    btn.classList.add('correct');
+    parent.querySelectorAll('button').forEach(b => b.disabled = true);
+    fb.innerHTML = '🎉 Супер! Правильный ответ! +30 ⭐';
+    fb.style.color = '#1b4332';
+    awardGame(id, 30);
+  } else {
+    btn.classList.add('wrong');
+    playWrongSfx();
+    fb.innerHTML = '❄️ Попробуй ещё раз! Подсказка есть во вкладке «Комикс» или «Шпаргалка».';
+    fb.style.color = '#c9184a';
+  }
+}
+
+// Game 8 Logic
+const g8Target = ["Please", "bring", "it", "out", "here!"];
+function initGame8(){
+  const bank = document.getElementById('g8-bank');
+  const ans = document.getElementById('g8-ans');
+  bank.innerHTML = ''; ans.innerHTML = '';
+  const shuffled = [...g8Target].sort(()=>Math.random()-0.5);
+  shuffled.forEach(w => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = w;
+    chip.onclick = () => {
+      if(chip.parentElement === bank) ans.appendChild(chip);
+      else bank.appendChild(chip);
+    };
+    bank.appendChild(chip);
+  });
+}
+function checkGame8(){
+  const words = Array.from(document.getElementById('g8-ans').children).map(c => c.textContent);
+  const fb = document.getElementById('gfb-8');
+  if(words.join(' ') === g8Target.join(' ')){
+    speakText("Please bring it out here!");
+    fb.innerHTML = '🎉 Отлично! «Please bring it out here!» +30 ⭐';
+    fb.style.color = '#1b4332';
+    awardGame(8, 30);
+  } else {
+    playWrongSfx();
+    fb.innerHTML = '❄️ Пока не совсем точно. Посмотри последнюю строчку песни на стр. 79!';
+    fb.style.color = '#c9184a';
+  }
+}
+
+// Game 9 Logic
+const memPairs = [
+  { id: 1, txt: "Mince pies" }, { id: 1, txt: "Сладкие пирожки" },
+  { id: 2, txt: "Stockings" }, { id: 2, txt: "Рождественские чулки" },
+  { id: 3, txt: "Turkey" }, { id: 3, txt: "Индейка" },
+  { id: 4, txt: "Presents" }, { id: 4, txt: "Подарки" }
+];
+let flippedCards = [];
+let matchedCount = 0;
+
+function initGame9(){
+  const grid = document.getElementById('memGrid');
+  grid.innerHTML = '';
+  flippedCards = []; matchedCount = 0;
+  const deck = [...memPairs].sort(()=>Math.random()-0.5);
+  deck.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.textContent = '🎄 ?';
+    card.dataset.id = item.id;
+    card.dataset.txt = item.txt;
+    card.onclick = () => flipCard(card);
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(card){
+  if(card.classList.contains('flipped') || card.classList.contains('matched') || flippedCards.length === 2) return;
+  card.classList.add('flipped');
+  card.textContent = card.dataset.txt;
+  if(/^[A-Za-z]/.test(card.dataset.txt)) speakText(card.dataset.txt);
+  flippedCards.push(card);
+
+  if(flippedCards.length === 2){
+    const [c1, c2] = flippedCards;
+    if(c1.dataset.id === c2.dataset.id){
+      c1.classList.add('matched'); c2.classList.add('matched');
+      flippedCards = [];
+      matchedCount++;
+      playTone(659.25, 0.15);
+      if(matchedCount === 4){
+        document.getElementById('gfb-9').innerHTML = '🎉 Все пары найдены! +30 ⭐';
+        document.getElementById('gfb-9').style.color = '#1b4332';
+        awardGame(9, 30);
+      }
+    } else {
+      setTimeout(()=>{
+        c1.classList.remove('flipped'); c1.textContent = '🎄 ?';
+        c2.classList.remove('flipped'); c2.textContent = '🎄 ?';
+        flippedCards = [];
+      }, 800);
+    }
+  }
+}
+
+// --- TREE DECORATOR ---
+const ornaments = ['🔴', '🟡', '🔵', '🟣', '🔔', '🎀', '🍬', '🧸', '❄️', '🕯️'];
+function renderOrnPalette(){
+  const p = document.getElementById('ornPalette');
+  p.innerHTML = ornaments.map(o => `
+    <button class="orn-btn ${o===selectedOrn?'selected':''}" onclick="selectOrn('${o}', this)">${o}</button>
+  `).join('');
+}
+function selectOrn(o, btn){
+  selectedOrn = o;
+  document.querySelectorAll('.orn-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function placeOrnament(e){
+  const canvas = document.getElementById('treeCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const el = document.createElement('div');
+  el.className = 'ornament-placed';
+  el.textContent = selectedOrn;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.onclick = (ev) => { ev.stopPropagation(); el.remove(); };
+  canvas.appendChild(el);
+  playTone(783.99, 0.1);
+}
+function clearTree(){
+  document.querySelectorAll('.ornament-placed').forEach(e => e.remove());
+}
+function claimTreeBonus(){
+  const count = document.querySelectorAll('.ornament-placed').length;
+  const msg = document.getElementById('treeMsg');
+  if(count < 5){
+    msg.textContent = 'Повесь хотя бы 5 игрушек на ёлку, чтобы получить бонус!';
+    return;
+  }
+  if(!treeBonusClaimed){
+    treeBonusClaimed = true;
+    stars = Math.min(300, stars + 15);
+    playWinSfx();
+    msg.textContent = '🎄 Красота! Ты получил бонус +15 ⭐ за украшение ёлки!';
+    updateUI();
+  } else {
+    msg.textContent = 'Бонус за ёлку уже получен! Можешь продолжать украшать для красоты ✨';
+  }
+}
+
+// --- CHESTS & SANTA GIFTS ---
+const chestsData = [
+  { req: 100, title: "Бронзовый сундук", reward: "🏅 Значок «Помощник Санты»" },
+  { req: 200, title: "Серебряный сундук", reward: "👑 Корона Рождества и доступ к Сертификату" },
+  { req: 300, title: "Золотой сундук", reward: "🏆 Кубок Мастера английского языка" }
+];
+
+function renderChests(){
+  const cont = document.getElementById('chestsContainer');
+  cont.innerHTML = chestsData.map((c, i) => {
+    const canOpen = stars >= c.req;
+    const isOpen = openedChests.has(i);
+    return `
+      <div class="chest-box">
+        <div style="font-weight:900; font-size:1.2rem;">${c.title}</div>
+        <div style="color:#d62828; font-weight:800;">Нужно: ${c.req} ⭐</div>
+        <div class="chest-icon">${isOpen ? '🎊' : (canOpen ? '🧰' : '🔒')}</div>
+        ${isOpen
+          ? `<div style="font-weight:800; color:#1b4332;">Открыто: ${c.reward}</div>`
+          : `<button class="action-btn" ${canOpen?'':'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="openChest(${i})">
+              ${canOpen ? 'Открыть сундук!' : 'Набери ' + c.req + ' ⭐'}
+            </button>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function openChest(idx){
+  if(stars >= chestsData[idx].req && !openedChests.has(idx)){
+    openedChests.add(idx);
+    unlockedGifts.push(chestsData[idx].reward);
+    playWinSfx();
+    updateUI();
+  }
+}
+
+const santaGiftsList = [
+  { icon: "🧸", en: "a teddy bear", ru: "Плюшевый мишка" },
+  { icon: "🚂", en: "a toy train", ru: "Игрушечный поезд" },
+  { icon: "🪁", en: "a kite", ru: "Воздушный змей" },
+  { icon: "🤖", en: "a robot", ru: "Робот" },
+  { icon: "📚", en: "a storybook", ru: "Книга сказок" },
+  { icon: "⚽", en: "a football", ru: "Футбольный мяч" }
+];
+
+function renderSantaGifts(){
+  const cont = document.getElementById('santaGifts');
+  cont.innerHTML = santaGiftsList.map((g, i) => `
+    <div class="gift-item" onclick="chooseSantaGift(${i}, this)">
+      <div style="font-size:2.5rem;">${g.icon}</div>
+      <div>${g.en}</div>
+      <div style="font-size:0.85rem; color:#555;">${g.ru}</div>
+    </div>
+  `).join('');
+}
+
+function chooseSantaGift(i, el){
+  document.querySelectorAll('.gift-item').forEach(x => x.classList.remove('chosen'));
+  el.classList.add('chosen');
+  const g = santaGiftsList[i];
+  const phrase = `Please, Santa, can I have ${g.en}?`;
+  speakText(phrase);
+  document.getElementById('santaChoiceText').textContent = `🎅 Твоя просьба: «${phrase}» (${g.ru})`;
+  const label = `${g.icon} ${g.ru}`;
+  if(!unlockedGifts.includes(label)){
+    unlockedGifts.push(label);
+    updateUI();
+  }
+}
+
+// --- UI & CERTIFICATE UPDATE ---
+function updateUI(){
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('giftCount').textContent = unlockedGifts.length;
+  const pct = Math.min(100, Math.round((stars / 300) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${pct}% (${stars} из 300 ⭐ • Порог сертификата: 200 ⭐)`;
+
+  document.getElementById('certCurrentStars').textContent = stars;
+  document.getElementById('certFinalStars').textContent = stars;
+
+  const lockBox = document.getElementById('certLockBox');
+  const certBox = document.getElementById('certBox');
+  if(stars >= 200){
+    lockBox.style.display = 'none';
+    certBox.style.opacity = '1';
+    certBox.style.pointerEvents = 'auto';
+  } else {
+    lockBox.style.display = 'block';
+    certBox.style.opacity = '0.45';
+    certBox.style.pointerEvents = 'none';
+  }
+
+  if(unlockedGifts.length > 0){
+    document.getElementById('certGiftsList').textContent = 'Собранные подарки и награды: ' + unlockedGifts.join(' • ');
+  }
+
+  renderChests();
+}
+
+function saveCertData(){
+  localStorage.setItem('sp3_xmas_name', document.getElementById('studentName').value);
+  localStorage.setItem('sp3_xmas_class', document.getElementById('studentClass').value);
+}
+
+// --- INIT ---
+window.onload = () => {
+  renderComic();
+  renderVocab();
+  renderGames();
+  renderOrnPalette();
+  renderSantaGifts();
+  const savedName = localStorage.getItem('sp3_xmas_name');
+  const savedClass = localStorage.getItem('sp3_xmas_class');
+  if(savedName) document.getElementById('studentName').value = savedName;
+  if(savedClass) document.getElementById('studentClass').value = savedClass;
+  const now = new Date();
+  document.getElementById('certDate').textContent = now.toLocaleDateString('ru-RU');
+  updateUI();
+};
+</script>
+</body>
+</html>
